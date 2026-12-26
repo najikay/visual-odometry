@@ -20,14 +20,14 @@ A visual odometry pipeline with sparse 3D mapping, built from scratch in Python 
 
 TUM RGB-D `freiburg2_pioneer_slam3`, single run:
 
-* **Ground-truth path length:** 18.80 m (estimated: 20.09 m)
-* **ATE (SVD-aligned RMSE):** 0.3399 m, about 1.8% of the path length
+* **Ground-truth path length:** 18.80 m (estimated: 19.95 m)
+* **ATE (SVD-aligned RMSE):** 0.3228 m, about 1.7% of the path length
 
 Please read these numbers with the caveats below:
 
-* The translation scale factor (`SCALE_FIX = 1.06`) and the RANSAC threshold were selected by `tune_slam.py` to minimize ATE **on this same sequence**; no held-out sequence was used.
+* The translation scale factor (`SCALE_FIX = 1.06`) and the RANSAC threshold were selected by `tune_slam.py` to minimize ATE **on this same sequence**. On two robot sequences that were not used for tuning, the error is larger: 0.49 m on `freiburg2_pioneer_360` (16.3 m path) and 1.28 m on `freiburg2_pioneer_slam2` (21.8 m path).
 * A short moving-average filter smooths recent positions before evaluation.
-* "1.8%" is ATE divided by path length, not a standard relative-drift (RPE) metric; RPE is not computed.
+* "1.7%" is ATE divided by path length, not a standard relative-drift (RPE) metric; RPE is not computed.
 * No bundle adjustment and no loop correction are performed.
 
 ## Limitations

@@ -90,6 +90,8 @@ def main():
 
         # Execute tracking pipeline
         T_motion, _, _, valid_matches, shake_reason = tracker.match_and_track(frame_history[-5:], curr_frame, depth_history[-5:])
+        if T_motion is not None and np.linalg.norm(T_motion[:3, 3]) > config.THRESH_TELEPORT:
+            T_motion, shake_reason = None, "Implausible jump"
         should_update_keyframe = False
         display_text, color = "Tracking", (0, 255, 0)
 
@@ -123,6 +125,7 @@ def main():
         else:
             # Coast and repeat last pose if tracking fails
             trajectory.append(trajectory[-1] if len(trajectory) > 0 else np.zeros(3))
+            curr_frame.pose = last_keyframe.pose  # stay at the last known pose, also when resyncing
             skipped_frames += 1
             display_text, color = f"Lost Track: {shake_reason}", (0, 0, 255)
 
@@ -131,8 +134,6 @@ def main():
                 skipped_frames = 0
                 display_text, color = "Force resync", (0, 255, 255)
                 mapping_keyframe = curr_frame
-            else:
-                curr_frame.pose = last_keyframe.pose
 
         smooth_recent_trajectory(trajectory, window=15)
         if gt_synchronized:
